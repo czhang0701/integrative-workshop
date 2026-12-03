@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worksheet: RNA-seq to reporter metabolites</title>
+<style>
+:root { --ink:#1a1a1a; --muted:#555; --line:#9a9a9a; --head:#f0f0f0; --bg:#fff; }
+body { background:var(--bg); color:var(--ink); font:11pt/1.45 "Segoe UI", Arial, sans-serif;
+       max-width: 820px; margin: 24px auto; padding: 0 16px; }
+h1 { font-size:18pt; margin:0 0 4px; }
+h2 { font-size:13.5pt; margin:22px 0 8px; padding-top:6px; border-top:2px solid var(--ink); }
+hr { display:none; }
+table { border-collapse:collapse; width:100%; margin:6px 0 12px; font-size:10pt; }
+th, td { border:1px solid var(--line); padding:4px 6px; text-align:left; vertical-align:top; }
+th { background:var(--head); }
+td { height:22px; }
+blockquote { border:1px solid var(--line); border-radius:4px; margin:6px 0 14px; padding:4px 8px; min-height:60px; }
+blockquote p { margin:0; min-height:18px; }
+pre { border:1px solid var(--line); padding:8px; font-size:9.5pt; color:var(--muted); background:none; }
+code { font-size:9.5pt; }
+@media print {
+  body { margin:0; max-width:none; font-size:10.5pt; }
+  h2 { break-before: page; border-top:none; }
+  h2:first-of-type { break-before: auto; }
+  table, blockquote, pre { break-inside: avoid; }
+}
+</style></head>
+<body>
+<h1>Worksheet: from RNA-seq to reporter metabolites</h1>
+<p><strong>Systems Biology hands-on workshop · King's College London</strong></p>
+<p>Name: ______________________________ &nbsp;&nbsp; Partner: ______________________________</p>
+<p>Work through the notebook <code>Integrative_workshop.Rmd</code> and fill in this sheet as you go. For every part:</p>
+<ol>
+<li><strong>Predict</strong> first, on paper, before you run any code. A guess with a reason is enough.</li>
+<li><strong>Run</strong> the notebook and complete the <strong>TODO</strong> chunks.</li>
+<li><strong>Record</strong> the numbers in the tables.</li>
+<li><strong>Explain</strong> in the answer boxes: a number plus one or two sentences.</li>
+</ol>
+<p>Your short report (about 250 words, end of the sheet) summarises these answers. The comparison throughout is
+<strong>late-stage versus early-stage</strong> liver tumours (25 each): "up" means higher in late-stage tumours.</p>
+<hr />
+<h2>Part A · Which genes change? Differential expression with DESeq2 (35 min)</h2>
+<p><strong>✏️ Predict.</strong> Out of about 18,000 genes, how many do you expect to differ between early and late tumours at
+FDR &lt; 0.05: tens, hundreds or thousands? More up or more down?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Task A1–A2.</strong> Build the DESeq2 data set, run DESeq2 and count the significant genes.</p>
+<table>
+<thead>
+<tr>
+<th>Threshold</th>
+<th>Significant</th>
+<th>Up in late</th>
+<th>Down in late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FDR &lt; 0.05</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>FDR &lt; 0.01</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>FDR &lt; 0.05 and |log2FC| &gt; 1</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Genes kept after filtering: ________ &nbsp;&nbsp; Top three genes (symbol, direction): ______________________________</p>
+<p><strong>Q A1.</strong> How do the numbers change with the stricter thresholds? Which threshold would you use, and why?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q A2.</strong> In the volcano plot, some genes have a large fold change but are not significant. Pick one and explain
+why (look at <code>baseMean</code> and <code>lfcSE</code>).</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q A3.</strong> What does FDR &lt; 0.05 promise about your list of genes?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<hr />
+<h2>Part B · Which processes change, and in which direction? PIANO (30 min)</h2>
+<p><strong>✏️ Predict.</strong> Late tumours are less differentiated than early ones. Which kinds of processes do you expect to go
+up, and which down?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Task B1–B2.</strong> Run PIANO and count the gene sets with an adjusted p-value below 0.05.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Gene sets with p adj &lt; 0.05</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>distinct-directional, up</td>
+<td></td>
+</tr>
+<tr>
+<td>distinct-directional, down</td>
+<td></td>
+</tr>
+<tr>
+<td>non-directional</td>
+<td></td>
+</tr>
+<tr>
+<td>mixed-directional, up</td>
+<td></td>
+</tr>
+<tr>
+<td>mixed-directional, down</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Distinct-directional sets at the smallest possible p-value (1/1001): up ______ &nbsp;&nbsp; down ______</p>
+<p>Three processes that go up: ______________________________________________________________</p>
+<p>Three processes that go down: ____________________________________________________________</p>
+<p><strong>Q B1.</strong> Explain the difference between distinct-directional and mixed-directional with one of your own gene sets.</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q B2.</strong> Which metabolic processes change, and in which direction?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q B3.</strong> Many sets have the smallest possible p-value, yet none is significantly <em>up</em> at FDR &lt; 0.05. Why can
+1,000 permutations not give an adjusted p-value below 0.05 here, and what would you change?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q B4.</strong> A highly significant gene from Part A may not appear in any significant process. Give two reasons.</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<hr />
+<h2>Part C · Around which metabolites is the change concentrated? Reporter metabolites (45 min)</h2>
+<p><strong>✏️ Predict.</strong> Name two metabolites you expect to be reporters in late tumours, given your answers to Part B.</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Task C1.</strong> One metabolite by hand: cytosolic citrulline (<code>M_m01588c</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Metabolite</th>
+<th>Neighbouring genes k</th>
+<th>Z (naive)</th>
+<th>p (naive)</th>
+<th>background mean μ</th>
+<th>background sd σ</th>
+<th>Z corrected</th>
+<th>p corrected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>citrulline [c]</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Q C1.</strong> Why are the random scores not centred on zero in this data set, and what does the correction do to the
+answer?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Task C2–C3.</strong> Significant metabolites (p &lt; 0.05): all genes ______ &nbsp; up ______ &nbsp; down ______</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Top reporter metabolites (name [compartment], number of genes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>all genes</td>
+<td></td>
+</tr>
+<tr>
+<td>only up</td>
+<td></td>
+</tr>
+<tr>
+<td>only down</td>
+<td></td>
+</tr>
+<tr>
+<td>only down, 5–100 genes</td>
+<td></td>
+</tr>
+<tr>
+<td>significant in both up and down</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Q C2.</strong> What story do the top reporter metabolites tell about late-stage tumours? Think of what a healthy
+hepatocyte does.</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q C3.</strong> Why can a metabolite be significant in both the up and the down test? Use one of your examples.</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q C4.</strong> Where do the reporter metabolites agree with Part B, and what does the model add?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<hr />
+<h2>Part D · Which genes change together? Co-expression modules (35 min)</h2>
+<p><strong>✏️ Predict.</strong> If you correlate the 500 most variable DE genes across 50 tumours, how many big modules do you
+expect, and will a module mix up- and down-regulated genes?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Task D1–D2.</strong></p>
+<p>Correlation cut-off (90th percentile): ______ &nbsp; Genes / edges in the network: ______ / ______ &nbsp; Modularity: ______</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Genes</th>
+<th>Up / down in late</th>
+<th>Hub genes</th>
+<th>Top processes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Task D3.</strong> Neighbours of your top five reporter metabolites (down test, 5–100 genes) in the network:</p>
+<table>
+<thead>
+<tr>
+<th>Metabolite</th>
+<th>In network</th>
+<th>Module(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Q D1.</strong> Is there a clear module structure? Use your modularity value.</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q D2.</strong> Do the modules agree with Parts B and C? Which module carries the lost liver functions?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<p><strong>Q D3.</strong> Why keep only the top 10% of correlations, and why only positive ones here?</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+<hr />
+<h2>Report (about 250 words)</h2>
+<p>One or two sentences per part, using your numbers: <strong>A</strong> how many genes change and in which direction; <strong>B</strong> which
+processes go up and down; <strong>C</strong> your top reporter metabolites, with the pitfalls in mind; <strong>D</strong> the module structure
+and whether it agrees with C; <strong>Next step</strong> how you would test one finding (a context-specific model, metabolomics or
+an experiment). Include one figure.</p>
+<blockquote>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+</blockquote>
+</body></html>

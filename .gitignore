@@ -1,0 +1,16 @@
+# never publish solutions or instructor material
+*instructor*
+*solution*
+*answer*
+*transcript*
+
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+*_cache/
+*_files/
+Integrative_workshop.html
+
+# Office lock files
+~$*
