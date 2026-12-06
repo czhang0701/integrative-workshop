@@ -27,13 +27,16 @@
 #   overrepresentation(genes, universe, gsc)             hypergeometric enrichment         (workshop)
 # =====================================================================================================
 
-# find the workshop folder (data/ and R/)
-if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
-  f <- tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) "")
-  if (nzchar(f)) setwd(dirname(f))
-}
-if (!file.exists("data/patients.txt") && file.exists("../data/patients.txt")) setwd("..")
-if (!file.exists("data/patients.txt")) stop("Set the working directory to the workshop folder (Session > Set Working Directory)")
+# ---- find the workshop folder (the one containing data/ and R/) ----
+# works with source("path/to/this/file.R"), RStudio's Source button, or when already in the right folder
+.here <- c(getwd(), unlist(lapply(rev(sys.frames()), function(f) if (!is.null(f$ofile)) dirname(normalizePath(f$ofile)))))
+if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+  .here <- c(.here, dirname(tryCatch(rstudioapi::getSourceEditorContext()$path, error = function(e) ".")))
+.here <- unique(c(.here, file.path(.here, "..")))
+.ok <- .here[file.exists(file.path(.here, "data", "patients.txt"))]
+if (length(.ok)) setwd(.ok[1]) else
+  stop("Cannot find the data/ folder: use Session > Set Working Directory to the workshop folder, then run again")
+cat("Working in", getwd(), "\n")
 
 # This morning's lecture showed two routes from omics data to biology: a data-driven route (statistics,
 # networks, factor models) and a model-driven route that reads the data in the light of a genome-scale
