@@ -11,6 +11,9 @@ It follows on from last week's constraint-based modelling workshop.
 ## What you need
 
 - `Integrative_workshop.Rmd`: the R Markdown notebook you work in (open it in RStudio)
+- `Integrative_workshop_student.R`: the same workshop as a plain R script, if you prefer scripts to notebooks.
+  Run it line by line with *Ctrl/Cmd + Enter*. Both versions have a **hint and a small runnable example** for
+  every TODO, and the questions to answer on the worksheet
 - `worksheet/worksheet.md` (or the printable `worksheet/worksheet.html` / `worksheet.pdf`): the tasks and questions,
   with space for your answers. Fill it in as you go: the report at the end is built from it.
 - `slides/`: the short deck shown at the start of each part
@@ -51,7 +54,10 @@ package versions, `17995 genes x 50 tumours` and 25 Early / 25 Late, you are rea
 - Run each chunk with the green arrow (or *Ctrl/Cmd + Shift + Enter*), from the top.
 - Chunks marked **TODO** are yours to complete: replace each `...` with your code. Until you do, that chunk (and
   sometimes a later chunk that uses its result) shows an error. This is expected.
-- Questions marked **Q** are on the worksheet. Write short answers: a number and one or two sentences of explanation.
+- Stuck? Open the blue **Hint and example** box above the TODO (in the R script: the `# HINT` lines). The example
+  shows the function on toy data, and only creates objects called `toy_*`, so it is safe to run.
+- Questions marked **Q** (in the orange boxes) are on the worksheet, word for word. Write short answers: a number
+  and one or two sentences of explanation.
 - Before each part, write down your **prediction** on the worksheet first, then run the code. Being wrong is the
   useful part.
 - If R gets into a strange state: *Session → Restart R*, then *Run → Run All Chunks Above*.

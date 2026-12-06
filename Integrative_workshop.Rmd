@@ -12,6 +12,12 @@ output:
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, error = TRUE, fig.width = 7, fig.height = 5)
 ```
 
+<style>
+.question { background: #fff6e0; border-left: 5px solid #e8a200; padding: 8px 14px; margin: 12px 0; }
+details.hint { background: #eef5fb; border-left: 5px solid #2a7ab0; padding: 6px 14px; margin: 10px 0; }
+details.hint summary { cursor: pointer; font-weight: bold; color: #1d5e8a; }
+</style>
+
 # From RNA-seq to reporter metabolites (3 hours)
 
 This morning's lecture showed two routes from omics data to biology: a **data-driven** route (statistics,
@@ -62,6 +68,21 @@ dispersion (important with 25 samples per group), and tests the log2 fold change
 **A1.** Build the DESeq2 data set. The design formula says which column of `patients` defines the groups. Make
 `Early` the reference level, so that a positive log2 fold change means *higher in late-stage tumours*.
 
+<details class="hint"><summary>Hint and example (A1)</summary>
+
+factor(x, levels = c(...)) sets the order of the groups; the FIRST level is the reference. The design formula is ~ followed by the column of `patients` that holds the groups (look at head(patients)).
+
+```r
+toy_group <- factor(c("b", "a", "b", "a"), levels = c("a", "b"))   # "a" is now the reference
+levels(toy_group)
+toy_counts <- matrix(c(10, 12, 50, 55, 3, 4, 2, 6, 100, 90, 95, 110), nrow = 3, byrow = TRUE,
+                     dimnames = list(paste0("gene", 1:3), paste0("s", 1:4)))
+toy_info <- data.frame(group = toy_group, row.names = colnames(toy_counts))
+toy_dds <- DESeqDataSetFromMatrix(countData = toy_counts, colData = toy_info, design = ~ group)
+toy_dds
+```
+</details>
+
 **TODO**
 
 ```{r, error=TRUE}
@@ -79,6 +100,20 @@ dds <- DESeq(dds)      # size factors, dispersions, tests: about 1 minute
 
 **A2.** Extract the results for Late versus Early and count the significant genes at an adjusted p-value
 (FDR) below 0.05, then below 0.01, and finally with the extra requirement |log2 fold change| > 1.
+
+<details class="hint"><summary>Hint and example (A2)</summary>
+
+results(dds, contrast = c(<column>, <numerator>, <denominator>)): the numerator is the group you compare. A gene is 'up in late' when it is significant AND its log2FoldChange is positive. sum() of a TRUE/FALSE vector counts the TRUEs.
+
+```r
+toy_lfc  <- c(2.1, -1.5, 0.3, -3.0)
+toy_padj <- c(0.001, 0.02, 0.40, NA)
+toy_sig  <- !is.na(toy_padj) & toy_padj < 0.05      # significant?
+sum(toy_sig)                                         # 2 significant
+sum(toy_sig & toy_lfc > 0)                           # 1 up
+sum(toy_sig & toy_lfc < 0)                           # 1 down
+```
+</details>
 
 **TODO**
 
@@ -109,13 +144,16 @@ ggplot(vol, aes(log2FoldChange, -log10(padj), colour = class)) +
   labs(x = "log2 fold change (late vs early)", y = "-log10 adjusted p-value", colour = NULL)
 ```
 
-**Q A1.** How many genes are significant at FDR < 0.05, and how many are up and down in late tumours? How do the
-numbers change with the stricter thresholds?
+::: question
+**To answer on the worksheet**
 
-**Q A2.** In the volcano plot, find genes with a large fold change that are *not* significant. Why does this
-happen? (Look at `baseMean` and `lfcSE` for a few of them.)
+**Q A1.** How do the numbers change with the stricter thresholds? Which threshold would you use, and why?
 
-**Q A3.** Why do we use adjusted p-values here, and what does FDR < 0.05 promise about the list of genes?
+**Q A2.** In the volcano plot, some genes have a large fold change but are not significant. Pick one and explain
+why (look at `baseMean` and `lfcSE`).
+
+**Q A3.** What does FDR < 0.05 promise about your list of genes?
+:::
 
 ## Part B · Which processes change, and in which direction? Gene set analysis with PIANO (30 min)
 
@@ -132,6 +170,17 @@ of the absolute values is 3.1 (non-directional: a lot).
 
 **B1.** PIANO wants two named vectors with one value per gene symbol: the p-values and the directions
 (log2 fold changes). Remove genes without a symbol or p-value, and keep one entry per symbol.
+
+<details class="hint"><summary>Hint and example (B1)</summary>
+
+setNames(values, names) attaches names to a vector. The values are columns of `res` (res$pvalue, res$log2FoldChange), subset with the same `ok` filter as the names.
+
+```r
+toy_p <- setNames(c(0.01, 0.50, 0.003), c("ESR1", "TP53", "NTS"))
+toy_p["NTS"]                   # look up by gene symbol
+head(sort(toy_p))
+```
+</details>
 
 **TODO**
 
@@ -155,6 +204,18 @@ dim(gs)
 called `p adj (dist.dir.up)`, `p adj (dist.dir.dn)`, `p adj (non-dir.)`, `p adj (mix.dir.up)` and
 `p adj (mix.dir.dn)`. Then count, in the two distinct-directional classes, the gene sets whose *unadjusted* p-value
 is the smallest possible with 1,000 permutations, 1/1001.
+
+<details class="hint"><summary>Hint and example (B2)</summary>
+
+A column whose name has spaces or brackets is read with gs[["p adj (dist.dir.up)"]] or gs$`p adj (dist.dir.up)`. With 1,000 permutations the smallest possible p-value is 1/1001.
+
+```r
+toy_gs <- data.frame(check.names = FALSE, Name = c("set1", "set2", "set3"),
+                     `p adj (dist.dir.up)` = c(0.01, 0.30, 0.04), `p (dist.dir.up)` = c(1/1001, 0.20, 1/1001))
+sum(toy_gs[["p adj (dist.dir.up)"]] < 0.05, na.rm = TRUE)     # 2 sets below 0.05
+sum(toy_gs$`p (dist.dir.up)` <= 1/1001)                       # 2 sets at the minimum p
+```
+</details>
 
 **TODO**
 
@@ -182,17 +243,18 @@ met <- met[order(met$`p adj (dist.dir.dn)`), c("Name", "Genes (tot)", "p adj (di
 met$Name <- tolower(sub("^GO_", "", met$Name)); head(met, 10)
 ```
 
-**Q B1.** How many processes are significantly up and down (distinct-directional), and how many are significant only
-non-directionally? What does a process that is significant non-directionally but not in either distinct direction
-look like at gene level?
+::: question
+**To answer on the worksheet**
 
-**Q B2.** Which kinds of processes go up in late tumours, and which go down? Which metabolic processes are among them?
+**Q B1.** Explain the difference between distinct-directional and mixed-directional with one of your own gene sets.
 
-**Q B3.** No gene set is significantly *up* at FDR < 0.05, yet many have the smallest possible p-value. Why can
-1,000 permutations not give an adjusted p-value below 0.05 here (think of 1/1001 times about 4,000 tests), and
-what would you change?
+**Q B2.** Which metabolic processes change, and in which direction?
 
-**Q B4.** A highly significant single gene from Part A may not appear in any significant process. Give two reasons.
+**Q B3.** Many sets have the smallest possible p-value, yet none is significantly *up* at FDR < 0.05. Why can
+1,000 permutations not give an adjusted p-value below 0.05 here, and what would you change?
+
+**Q B4.** A highly significant gene from Part A may not appear in any significant process. Give two reasons.
+:::
 
 ## Part C · Around which metabolites is the change concentrated? Reporter metabolites (45 min)
 
@@ -218,6 +280,19 @@ cat(sum(genes %in% model$genes & !is.na(p)), "of our genes are in the model\n")
 **C1. One metabolite by hand.** Take cytosolic citrulline (`M_m01588c`), an intermediate of the urea cycle. Find its neighbouring genes that we measured,
 compute the naive score and p-value, then the background-corrected ones from 10,000 random sets of the same size.
 
+<details class="hint"><summary>Hint and example (C1)</summary>
+
+The reporter score of k neighbouring genes is sum(z) / sqrt(k). The corrected score subtracts the mean of the random scores and divides by their standard deviation: (Z - mean(rnd)) / sd(rnd).
+
+```r
+toy_z <- c(1.2, 0.8, 2.1, 1.5)                    # z-scores of 4 neighbouring genes
+toy_Z <- sum(toy_z) / sqrt(length(toy_z)); toy_Z
+toy_rnd <- rnorm(1000, mean = 1, sd = 1.2)          # pretend these are 1,000 random-set scores
+(toy_Z - mean(toy_rnd)) / sd(toy_rnd)              # corrected score
+pnorm(toy_Z, lower.tail = FALSE)                   # z-score -> one-sided p-value
+```
+</details>
+
 **TODO**
 
 ```{r, error=TRUE}
@@ -242,6 +317,18 @@ rm3 <- reporter_three_tests(model, genes, p, lfc)
 sapply(rm3, function(t) sum(t$p < 0.05))         # significant metabolites (p < 0.05) per test
 ```
 
+<details class="hint"><summary>Hint and example (C2)</summary>
+
+rm3 is a list of three tables: names(rm3) shows them (all, up, down). Each table is already sorted by p, so head(table, 10) gives the top 10.
+
+```r
+toy_res <- list(all = data.frame(name = c("A", "B", "C"), p = c(0.001, 0.01, 0.2)),
+                up  = data.frame(name = c("B", "C"), p = c(0.02, 0.5)))
+names(toy_res)
+head(toy_res$all, 2)
+```
+</details>
+
 **TODO**
 
 ```{r, error=TRUE}
@@ -253,6 +340,17 @@ top10(rm3$all); top10(...); top10(...)                                          
 hundreds of reactions; tiny neighbourhoods can be carried by one strong gene. Repeat the top 10 of the down test
 keeping only metabolites with 5 to 100 neighbouring genes, and find metabolites that are significant (p < 0.05) in
 both the up and the down test.
+
+<details class="hint"><summary>Hint and example (C3)</summary>
+
+Keep rows with a logical condition on n_genes (>= and <= combined with &). intersect(a, b) returns the elements present in both vectors: use the IDs of significant metabolites in the up test and in the down test.
+
+```r
+toy_d <- data.frame(id = c("m1", "m2", "m3"), n_genes = c(3, 40, 250))
+toy_d[toy_d$n_genes >= 5 & toy_d$n_genes <= 100, ]     # only m2 is kept
+intersect(c("m1", "m2", "m5"), c("m2", "m5", "m9"))    # "m2" "m5"
+```
+</details>
 
 **TODO**
 
@@ -269,16 +367,19 @@ ggplot(bar, aes(z, reorder(label, z))) + geom_col(fill = "steelblue") + theme_mi
   labs(x = "corrected reporter z-score (down-regulated genes)", y = NULL)
 ```
 
-**Q C1.** For citrulline, how many neighbouring genes, what naive p-value and what corrected p-value? Why are the random
-scores not centred on zero in this data set?
+::: question
+**To answer on the worksheet**
 
-**Q C2.** Name the top reporter metabolites in the up and in the down test. What story do they tell about late-stage
-liver tumours (think of what a healthy hepatocyte does)?
+**Q C1.** Why are the random scores not centred on zero in this data set, and what does the correction do to the
+answer?
 
-**Q C3.** Which metabolites are significant in both the up and the down test? How can that happen?
+**Q C2.** What story do the top reporter metabolites tell about late-stage tumours? Think of what a healthy
+hepatocyte does.
 
-**Q C4.** Compare your reporter metabolites with the processes from Part B. Where do they agree, and what does the
-model add?
+**Q C3.** Why can a metabolite be significant in both the up and the down test? Use one of your examples.
+
+**Q C4.** Where do the reporter metabolites agree with Part B, and what does the model add?
+:::
 
 ## Part D · Which genes change together? Co-expression modules (35 min)
 
@@ -299,6 +400,18 @@ dim(x)
 
 **D1.** Compute the Spearman correlation between genes (genes are rows, so transpose), keep pairs in the top 10% of
 positive correlations, build the network and find modules. Keep modules with at least 20 genes.
+
+<details class="hint"><summary>Hint and example (D1)</summary>
+
+cor() correlates COLUMNS. Our genes are rows of x, so transpose with t(x). The 90th percentile of a vector is quantile(v, 0.9).
+
+```r
+toy_x <- matrix(c(1, 2, 3, 4,  2, 4, 6, 9,  4, 3, 2, 1), nrow = 3, byrow = TRUE,
+                dimnames = list(c("g1", "g2", "g3"), paste0("s", 1:4)))   # 3 genes x 4 samples
+cor(t(toy_x), method = "spearman")      # 3 x 3 gene-gene correlations
+quantile(c(0.1, 0.5, 0.7, 0.9, 0.95), 0.9)
+```
+</details>
 
 **TODO**
 
@@ -321,6 +434,17 @@ sizes
 **D2.** For each large module: is it mostly up or down in late tumours, which are its hub genes (most connections),
 and which GO processes are over-represented (helper `overrepresentation()`, universe = the 500 network genes)?
 
+<details class="hint"><summary>Hint and example (D2)</summary>
+
+overrepresentation(genes, universe, gsc): the universe is every gene that COULD have been in a module, i.e. the genes of the network (rownames(x)). degree(g) gives the connections of every gene; deg[genes] keeps those of one module.
+
+```r
+toy_g <- igraph::graph_from_literal(A - B, A - C, A - D, B - C)
+toy_deg <- igraph::degree(toy_g); toy_deg
+sort(toy_deg[c("A", "C", "D")], decreasing = TRUE)      # hubs first
+```
+</details>
+
 **TODO**
 
 ```{r, error=TRUE}
@@ -341,6 +465,16 @@ for (m in mods) {
 reporter metabolites of the down test (5–100 genes) and count how many of their neighbouring genes fall in each
 module.
 
+<details class="hint"><summary>Hint and example (D3)</summary>
+
+top5 is a table; the metabolite ID of row i is top5$id[i]. met_neighbours(model, id, mg) returns the Ensembl IDs of its neighbouring genes.
+
+```r
+toy_top <- data.frame(id = c("M_a", "M_b"), name = c("alpha", "beta"))
+toy_top$id[2]                        # the ID in row 2
+```
+</details>
+
 **TODO**
 
 ```{r, error=TRUE}
@@ -355,14 +489,15 @@ t(sapply(seq_len(nrow(top5)), function(i) {
 }))
 ```
 
-**Q D1.** How many modules with 20 or more genes, and what modularity? Is that a clear module structure (modularity
-ranges from about −0.5 to 1; above about 0.3 is usually taken as real structure)?
+::: question
+**To answer on the worksheet**
 
-**Q D2.** Describe the two largest modules: direction, hub genes, processes. Do they match Part B?
+**Q D1.** Is there a clear module structure? Use your modularity value.
 
-**Q D3.** Are the neighbours of your top reporter metabolites concentrated in one module? What would that mean?
+**Q D2.** Do the modules agree with Parts B and C? Which module carries the lost liver functions?
 
-**Q D4.** Why do we keep only the top 10% of correlations, and why only positive ones here?
+**Q D3.** Why keep only the top 10% of correlations, and why only positive ones here?
+:::
 
 ## Report (about 250 words)
 
